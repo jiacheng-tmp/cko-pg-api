@@ -5,7 +5,10 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError as PydanticValidationError
 import logging
 
-from .models import PaymentRequest, PaymentResponse
+from .models import (
+    PaymentRequest,
+    PaymentResponse,
+)
 from .services import payment_service
 from .exceptions import (
     ValidationError,
@@ -13,6 +16,7 @@ from .exceptions import (
     BankError,
     BankUnavailableError,
     BankBadRequestError,
+    DuplicateRequestError,
 )
 
 logger = logging.getLogger(__name__)
@@ -71,6 +75,24 @@ async def not_found_exception_handler(request, exc):
     )
 
 
+
+
+@app.exception_handler(DuplicateRequestError)
+async def duplicate_request_exception_handler(request, exc):
+    logger.warning(f"Duplicate request: {exc}")
+    content = {
+        "error": "DuplicateRequestError",
+        "message": str(exc),
+        "status": "Rejected"
+    }
+    if exc.payment_id:
+        content["payment_id"] = exc.payment_id
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content=content
+    )
+
+
 @app.exception_handler(BankUnavailableError)
 async def bank_unavailable_exception_handler(request, exc):
     logger.error(f"Bank unavailable: {exc}")
@@ -114,7 +136,7 @@ async def ping() -> Dict[str, str]:
 
 @app.post("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 async def process_payment(payment_request: PaymentRequest) -> PaymentResponse:
-    logger.info(f"Processing payment request for card ending in {payment_request.card_number[-4:]}")
+    logger.info(f"Processing payment: {payment_request.amount} {payment_request.currency}")
 
     try:
         response = await payment_service.process_payment(payment_request)
@@ -125,14 +147,18 @@ async def process_payment(payment_request: PaymentRequest) -> PaymentResponse:
         raise
 
 
+
+
+
+
 @app.get("/payments/{payment_id}", response_model=PaymentResponse)
-async def get_payment(payment_id: str) -> PaymentResponse:
-    logger.info(f"Retrieving payment: {payment_id}")
+async def get_payment_status(payment_id: str) -> PaymentResponse:
+    logger.info(f"Getting payment status: {payment_id}")
 
     try:
-        response = await payment_service.get_payment(payment_id)
-        logger.info(f"Payment retrieved successfully: {payment_id}")
+        response = await payment_service.get_payment_status(payment_id)
+        logger.info(f"Payment status retrieved successfully: {payment_id}")
         return response
     except Exception as e:
-        logger.error(f"Failed to retrieve payment {payment_id}: {e}")
+        logger.error(f"Failed to retrieve payment status {payment_id}: {e}")
         raise

@@ -1,5 +1,10 @@
 # Requirements
 
+## Assumptions
+
+1. Payment gateway would support multiple payment approaches, for the time being we will be using cards
+2. 
+
 ## Functional requirements
 
 1. Process (forward) payment with validations
@@ -29,4 +34,3 @@ See original requirement docs
 |payment-service|processor|cache|DB(not needed)|client|
 observability
 Draw a graph
-

@@ -1,11 +1,5 @@
-"""
-Payment Gateway API package.
-"""
-
 from .app import app
 from .models import (
-    PaymentRequest,
-    PaymentResponse,
     PaymentStatus,
     BankRequest,
     BankResponse,
@@ -24,8 +18,6 @@ from .services import payment_service, PaymentService, BankClient
 
 __all__ = [
     'app',
-    'PaymentRequest',
-    'PaymentResponse',
     'PaymentStatus',
     'BankRequest',
     'BankResponse',
