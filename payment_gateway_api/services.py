@@ -1,5 +1,6 @@
 import httpx
 import uuid
+import os
 from datetime import datetime
 from typing import Optional, Dict, Any
 import logging
@@ -27,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 class BankClient:
-    def __init__(self, base_url: str = "http://localhost:8080"):
-        self.base_url = base_url
+    def __init__(self, base_url: Optional[str] = None):
+        self.base_url = base_url or os.environ.get("BANK_SIMULATOR_URL", "http://localhost:8080")
         self.client = httpx.AsyncClient(timeout=30.0)
 
     async def process_payment(self, bank_request: BankRequest) -> BankResponse:
@@ -138,18 +139,10 @@ class PaymentService:
                 bank_error = "Bank declined payment"
 
         except BankUnavailableError as e:
-            status = PaymentStatus.REJECTED
-            authorization_code = None
             bank_error = f"Bank unavailable: {str(e)}"
-            payment_record = self._create_payment_record(payment_request, status, authorization_code, bank_error)
-            repository.create(payment_record)
             raise
         except BankError as e:
-            status = PaymentStatus.REJECTED
-            authorization_code = None
             bank_error = f"Bank error: {str(e)}"
-            payment_record = self._create_payment_record(payment_request, status, authorization_code, bank_error)
-            repository.create(payment_record)
             raise
 
         payment_record = self._create_payment_record(payment_request, status, authorization_code, bank_error)

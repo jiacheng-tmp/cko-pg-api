@@ -12,12 +12,10 @@ Example:
     python runner.py --url http://localhost:8000
 
 Request files should be named with prefixes indicating the endpoint:
-    create_*.json      -> POST /payments (create payment)
-    execute_*.json     -> POST /payments/{payment_id}/pay (execute payment)
-    cancel_*.json      -> POST /payments/{payment_id}/cancel (cancel payment)
+    create_*.json      -> POST /payments (process payment with card details)
     get_*.json         -> GET /payments/{payment_id} (get payment status)
 
-For execute, cancel, and get requests, include 'payment_id' in the JSON.
+For get requests, include 'payment_id' in the JSON.
 """
 
 import argparse
@@ -50,7 +48,7 @@ class APIClient:
         self.session.mount("https://", adapter)
 
     def create_payment(self, data: Dict[str, Any]) -> requests.Response:
-        """POST /payments - Create a payment (without card details)."""
+        """POST /payments - Process a payment with card details."""
         return self.session.post(
             f"{self.base_url}/payments",
             json=data,
@@ -145,12 +143,13 @@ def process_request_file(client: APIClient, filepath: Path, context: Dict[str, A
                 response = client.create_payment(data)
                 if response.status_code == 201:
                     response_data = response.json()
-                    payment_id = response_data.get("payment_id")
+                    payment_id = response_data.get("id")
                     if payment_id:
                         context["last_payment_id"] = payment_id
-                        print(f"  ✅ Payment created successfully")
+                        print(f"  ✅ Payment processed successfully")
                         print(f"     Payment ID: {payment_id}")
                         print(f"     Status: {response_data.get('status')}")
+                        print(f"     Last 4 digits: {response_data.get('last_four_card_digits')}")
                         print(f"     Amount: {response_data.get('amount')} {response_data.get('currency')}")
                         if verbose:
                             print(f"     Full response: {json.dumps(response_data, indent=2)}")
@@ -158,44 +157,20 @@ def process_request_file(client: APIClient, filepath: Path, context: Dict[str, A
                         print(f"  ⚠️  Created but no payment_id in response")
                 else:
                     print(f"  ❌ Failed to create payment: {response.status_code}")
-                    print(f"     Response: {response.text}")
+                    try:
+                        response_json = response.json()
+                        print(f"     Response: {json.dumps(response_json, indent=2)}")
+                    except:
+                        print(f"     Response: {response.text}")
 
         elif filename.startswith("execute_"):
-            # Execute payment request
-            payment_id = data.pop("payment_id", context.get("last_payment_id"))
-            if not payment_id:
-                print(f"  ❌ No payment_id found. Provide in JSON or run create first.")
-                return context
-
-            print(f"  ▶️  Executing payment {payment_id}...")
-            response = client.execute_payment(payment_id, data)
-
-            if response.status_code == 200:
-                response_data = response.json()
-                print(f"  ✅ Payment executed successfully")
-                print(f"     Status: {response_data.get('status')}")
-                print(f"     Last 4 digits: {response_data.get('last_four_card_digits')}")
-            else:
-                print(f"  ❌ Failed to execute payment: {response.status_code}")
-                print(f"     Response: {response.text}")
+            print(f"  ⚠️  Execute endpoint is no longer supported.")
+            print(f"     Use create_*.json files with card details for single-endpoint payment processing.")
+            print(f"     Skipping file: {filepath.name}")
 
         elif filename.startswith("cancel_"):
-            # Cancel payment request
-            payment_id = data.pop("payment_id", context.get("last_payment_id"))
-            if not payment_id:
-                print(f"  ❌ No payment_id found. Provide in JSON or run create first.")
-                return context
-
-            print(f"  🚫 Cancelling payment {payment_id}...")
-            response = client.cancel_payment(payment_id, data)
-
-            if response.status_code == 200:
-                response_data = response.json()
-                print(f"  ✅ Payment cancelled successfully")
-                print(f"     Status: {response_data.get('status')}")
-            else:
-                print(f"  ❌ Failed to cancel payment: {response.status_code}")
-                print(f"     Response: {response.text}")
+            print(f"  ⚠️  Cancel endpoint is no longer supported.")
+            print(f"     Skipping file: {filepath.name}")
 
         elif filename.startswith("get_"):
             # Get payment status request
@@ -306,7 +281,7 @@ def main():
         if not filepath.exists():
             print(f"File not found: {filepath}")
             return
-        process_request_file(client, filepath, context)
+        process_request_file(client, filepath, context, dry_run=args.dry_run, verbose=args.verbose)
     else:
         # Process all JSON files in directory, sorted by name
         json_files = sorted(requests_dir.glob("*.json"))
@@ -316,25 +291,13 @@ def main():
             print(f"\nExample file structure:")
             print(f"1. create_payment.json:")
             print(json.dumps({
-                "account_id": "12345678-1234-4678-9234-567812345678",
-                "request_id": "87654321-4321-4765-b321-876543210987",
-                "amount": 1000,
+                "payment_id": "12345678-1234-4678-9234-567812345678",
+                "card_number": "4111111111111111",
+                "expiry_month": 12,
+                "expiry_year": 2027,
                 "currency": "GBP",
-                "description": "Test payment",
-                "metadata": {"order_id": "123"}
-            }, indent=2))
-            print(f"\n2. execute_payment.json:")
-            print(json.dumps({
-                "payment_id": "REPLACE_WITH_ACTUAL_ID",
-                "account_id": "12345678-1234-4678-9234-567812345678",
-                "request_id": "87654321-4321-4765-b321-876543210987",
-                "payment_method": "card",
-                "card_details": {
-                    "card_number": "4111111111111111",
-                    "expiry_month": 12,
-                    "expiry_year": 2026,
-                    "cvv": "123"
-                }
+                "amount": 1000,
+                "cvv": "123"
             }, indent=2))
             return
 
@@ -346,7 +309,7 @@ def main():
         time.sleep(1)  # Brief pause
 
         for filepath in json_files:
-            context = process_request_file(client, filepath, context)
+            context = process_request_file(client, filepath, context, dry_run=args.dry_run, verbose=args.verbose)
 
         print(f"\n{'='*60}")
         print(f"Processing complete!")

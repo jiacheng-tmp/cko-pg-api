@@ -12,4 +12,22 @@ services:
       - type: bind
         source: ./imposters
         target: /imposters
+
+  payment_gateway_api:
+    # Replace with your published image tag after building and pushing
+    # Example: your-registry/payment-gateway-api:latest
+    image: payment-gateway-api:latest
+    container_name: payment_gateway_api
+    ports:
+      - "8000:8000"
+    environment:
+      - BANK_SIMULATOR_URL=http://bank_simulator:8080
+    depends_on:
+      - bank_simulator
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
       

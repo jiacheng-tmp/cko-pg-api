@@ -1,0 +1,59 @@
+# Docker ignore file
+
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Poetry
+.poetry/
+poetry.toml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Documentation
+docs/_build/
+
+# Local development files
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Temporary files
+tmp/
+temp/
+
+# Specific to this project
+imposters/  # Keep this for bank simulator
+tests/manual/requests/  # Keep test request files

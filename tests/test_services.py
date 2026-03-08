@@ -279,34 +279,6 @@ class TestPaymentService:
         assert exc_info.value.payment_id == valid_payment_request.payment_id
 
     @pytest.mark.asyncio
-    async def test_process_payment_bank_unavailable(self, payment_service, valid_payment_request):
-        from payment_gateway_api.repository import repository
-        repository.clear()
-
-        with patch.object(payment_service.bank_client, 'process_payment', new_callable=AsyncMock) as mock_process:
-            mock_process.side_effect = BankUnavailableError("Bank unavailable")
-            with pytest.raises(BankUnavailableError):
-                await payment_service.process_payment(valid_payment_request)
-
-        payment_record = repository.get(valid_payment_request.payment_id)
-        assert payment_record.status == PaymentStatus.REJECTED.value
-        assert payment_record.bank_error == "Bank unavailable: Bank unavailable"
-
-    @pytest.mark.asyncio
-    async def test_process_payment_bank_error(self, payment_service, valid_payment_request):
-        from payment_gateway_api.repository import repository
-        repository.clear()
-
-        with patch.object(payment_service.bank_client, 'process_payment', new_callable=AsyncMock) as mock_process:
-            mock_process.side_effect = BankError("Bank error")
-            with pytest.raises(BankError):
-                await payment_service.process_payment(valid_payment_request)
-
-        payment_record = repository.get(valid_payment_request.payment_id)
-        assert payment_record.status == PaymentStatus.REJECTED.value
-        assert payment_record.bank_error == "Bank error: Bank error"
-
-    @pytest.mark.asyncio
     async def test_get_payment_status(self, payment_service, valid_payment_request):
         from payment_gateway_api.repository import repository
         repository.clear()

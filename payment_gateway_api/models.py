@@ -10,12 +10,8 @@ class PaymentStatus(str, Enum):
     DECLINED = "Declined"
     REJECTED = "Rejected"
 
-
-
-
 class PaymentType(str, Enum):
     CARD = "card"
-
 
 class CardDetails(BaseModel):
     card_number: str
@@ -154,7 +150,6 @@ class PaymentResponse(BaseModel):
     currency: str
     amount: int
 
-
 class BankRequest(BaseModel):
     card_number: str
     expiry_date: str  # Format: "MM/YYYY"
@@ -162,11 +157,9 @@ class BankRequest(BaseModel):
     amount: int
     cvv: str
 
-
 class BankResponse(BaseModel):
     authorized: bool
     authorization_code: str = ""
-
 
 class PaymentRecord(BaseModel):
     id: str

@@ -1,11 +1,9 @@
 {
-  "account_id": "12345678-1234-4678-9234-567812345678",
-  "request_id": "87654321-4321-4765-b321-876543210987",
-  "amount": 1000,
+  "payment_id": "12345678-1234-4678-9234-567812345678",
+  "card_number": "4111111111111111",
+  "expiry_month": 12,
+  "expiry_year": 2027,
   "currency": "GBP",
-  "description": "Manual test payment",
-  "metadata": {
-    "order_id": "manual_001",
-    "test": true
-  }
+  "amount": 1000,
+  "cvv": "123"
 }

@@ -1,11 +1,9 @@
 {
-  "account_id": "22222222-2222-4222-8222-222222222222",
-  "request_id": "shared-request-id-12345",
-  "amount": 7500,
+  "payment_id": "22222222-2222-4222-8222-222222222222",
+  "card_number": "4111111111111112",
+  "expiry_month": 12,
+  "expiry_year": 2027,
   "currency": "EUR",
-  "description": "Customer B payment with same request ID as Customer A",
-  "metadata": {
-    "customer": "B",
-    "shared_request_id_test": true
-  }
+  "amount": 7500,
+  "cvv": "123"
 }
