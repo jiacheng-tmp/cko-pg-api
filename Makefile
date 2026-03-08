@@ -49,7 +49,7 @@ test-coverage:
 # Docker commands
 .PHONY: docker-build
 docker-build:
-	@docker build -t payment-gateway-api:latest .
+	@docker build -t jiacheng-cko-pg:latest .
 
 .PHONY: docker-run
 docker-run: docker-build

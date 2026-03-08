@@ -16,7 +16,7 @@ services:
   payment_gateway_api:
     # Replace with your published image tag after building and pushing
     # Example: your-registry/payment-gateway-api:latest
-    image: payment-gateway-api:latest
+    image: jiacheng-cko-pg:latest
     container_name: payment_gateway_api
     ports:
       - "8000:8000"
